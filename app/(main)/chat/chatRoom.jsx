@@ -6,11 +6,11 @@ import ScreenWrapper from '../../../components/ScreenWrapper';
 import { hp, wp } from '../../../helpers/common';
 import { theme } from '../../../constants/theme';
 import Icon from '../../../assets/icons';
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router'; // 1. IMPORT STACK
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import Loading from '../../../components/Loading';
-import { fetchMessages, sendMessage, createConversation } from '../../../lib/chatService'; // Đảm bảo có createConversation
+import { fetchMessages, sendMessage, createConversation } from '../../../lib/chatService';
 
-// Hàm format thời gian
+
 const formatTime = (timestamp) => {
     if (!timestamp) return '';
     const date = new Date(timestamp);
@@ -22,14 +22,13 @@ const ChatRoom = () => {
     const router = useRouter();
     const { conversationId: conversationIdParam, otherUserId, username, image } = useLocalSearchParams(); // Lấy thêm image để hiển thị Avatar nếu cần
 
-    // 2. CHUYỂN CONVERSATION ID THÀNH STATE ĐỂ CÓ THỂ CẬP NHẬT
+
     const [conversationId, setConversationId] = useState(conversationIdParam ? parseInt(conversationIdParam) : null);
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const flatListRef = useRef(null);
 
-    // 3. LOGIC TỰ ĐỘNG TÌM HOẶC TẠO CONVERSATION ID NẾU CHƯA CÓ
     useEffect(() => {
         if (!conversationId && otherUserId) {
             findOrCreateConversation();
@@ -40,14 +39,12 @@ const ChatRoom = () => {
 
     const findOrCreateConversation = async () => {
         setLoading(true);
-        // Tìm cuộc trò chuyện tồn tại giữa 2 người
         const { data, error } = await supabase
             .from('conversation_participants')
             .select('conversation_id')
             .eq('user_id', user.id);
 
         if (data) {
-            // Lấy danh sách ID cuộc hội thoại của mình, kiểm tra xem otherUser có trong đó không
             const myConversationIds = data.map(c => c.conversation_id);
             if (myConversationIds.length > 0) {
                 const { data: common, error: commonError } = await supabase
@@ -55,21 +52,19 @@ const ChatRoom = () => {
                     .select('conversation_id')
                     .eq('user_id', otherUserId)
                     .in('conversation_id', myConversationIds)
-                    .single(); // Chỉ lấy 1 cái chung
+                    .single(); /
 
                 if (common) {
-                    setConversationId(common.conversation_id); // Đã tìm thấy!
-                    return; // useEffect sẽ chạy lại và gọi getMessages
+                    setConversationId(common.conversation_id);
+                    return;
                 }
             }
         }
-        // Nếu không tìm thấy, chúng ta sẽ tạo mới KHI GỬI TIN NHẮN ĐẦU TIÊN
         setLoading(false);
     };
 
     const getMessages = async () => {
         if (!conversationId) return;
-        // Chỉ loading nếu chưa có tin nhắn nào
         if(messages.length === 0) setLoading(true);
 
         let res = await fetchMessages(conversationId);
@@ -85,10 +80,8 @@ const ChatRoom = () => {
         if (messageContent === '') return;
         setNewMessage('');
 
-        // 4. XỬ LÝ TẠO CONVERSATION MỚI NẾU CHƯA CÓ
         let currentConversationId = conversationId;
         if (!currentConversationId) {
-            // Tạo cuộc trò chuyện mới
             const res = await createConversation([user.id, otherUserId]); // Giả sử hàm này trả về { success, data: conversationId }
             if (res.success) {
                 currentConversationId = res.data;
@@ -106,11 +99,10 @@ const ChatRoom = () => {
             content: messageContent,
         };
 
-        // Optimistic UI Update
         const tempMessage = {
             id: Date.now(),
             ...messageData,
-            senderid: user.id, // Lưu ý: dùng chữ thường để khớp logic render
+            senderid: user.id,
             created_at: new Date().toISOString(),
             isSending: true,
         };
@@ -126,11 +118,10 @@ const ChatRoom = () => {
             ));
         } else {
             Alert.alert('Gửi lỗi', res.error || 'Không thể gửi tin nhắn.');
-            // Xóa tin nhắn lỗi khỏi list hoặc hiện nút retry
         }
     };
 
-    // Realtime subscription
+
     const handleIncomingMessage = (payload) => {
         if (payload.eventType === 'INSERT' && payload.new.id) {
             const incomingMessage = payload.new;
@@ -156,14 +147,12 @@ const ChatRoom = () => {
 
 
     const renderItem = ({ item }) => {
-        // 5. KIỂM TRA CHÍNH XÁC NGƯỜI GỬI
         const isCurrentUser = item.senderid === user.id || item.senderId === user.id;
         return <MessageBubble message={item} isMe={isCurrentUser} />;
     };
 
     return (
         <ScreenWrapper bg="white">
-            {/* 6. DÙNG STACK.SCREEN ĐỂ SET HEADER TITLE (FIX LỖI CRASH) */}
             <Stack.Screen
                 options={{
                     title: username || 'Chat',
@@ -208,7 +197,6 @@ const ChatRoom = () => {
     );
 };
 
-// ... (Giữ nguyên component MessageBubble và styles như cũ)
 const MessageBubble = ({ message, isMe }) => {
     return (
         <View style={[styles.bubbleContainer, isMe ? styles.myContainer : styles.otherContainer]}>
