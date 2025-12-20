@@ -103,6 +103,7 @@ const ChatsList = () => {
         const isLastMessageMine = item.lastMessage?.senderid == user?.id;
 
         return (
+
             <Pressable
                 onPress={() => router.push({
                     pathname: '/chat/chatRoom',
@@ -165,11 +166,14 @@ const ChatsList = () => {
     return (
         <ScreenWrapper bg="white">
             <View style={styles.header}>
+                <Pressable onPress={() => router.back()}>
+                                        <Icon name="arrowLeft" size={hp(3.2)} strokeWidth={2} color={theme.colors.text} />
+                                    </Pressable>
                 <Text style={styles.title}>Chats</Text>
                 {/* Nút tạo chat mới (Tùy chọn) */}
-                {/* <Pressable onPress={()=> router.push('newChat')}>
-                    <Icon name="edit" size={hp(3.2)} strokeWidth={2} color={theme.colors.text} />
-                </Pressable> */}
+{/*                 <Pressable onPress={()=> router.push('newChat')}> */}
+{/*                     <Icon name="edit" size={hp(3.2)} strokeWidth={2} color={theme.colors.text} /> */}
+{/*                 </Pressable> */}
             </View>
 
             <FlatList
