@@ -12,6 +12,7 @@ import { supabase } from '../../../lib/supabase';
 // Import các hàm từ ChatService
 import { fetchConversations, deleteConversation } from '../../../lib/chatService';
 
+
 const formatTime = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -64,6 +65,27 @@ const ChatsList = () => {
         };
     }, [user?.id]);
 
+    const handleDeleteConversation = (conversationId) => {
+            Alert.alert(
+                "Xóa cuộc trò chuyện",
+                "Bạn có chắc chắn muốn xóa cuộc trò chuyện này không? Hành động này không thể hoàn tác.",
+                [
+                    { text: "Hủy", style: "cancel" },
+                    {
+                        text: "Xóa",
+                        style: "destructive",
+                        onPress: async () => {
+                            let res = await deleteConversation(conversationId);
+                            if (res.success) {
+                                setConversations(prev => prev.filter(c => c.id !== conversationId));
+                            } else {
+                                Alert.alert("Lỗi", "Không thể xóa cuộc trò chuyện này.");
+                            }
+                        }
+                    }
+                ]
+            );
+        };
 
 
     const renderItem = ({ item }) => {
