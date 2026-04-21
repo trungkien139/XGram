@@ -35,7 +35,18 @@ const Home = () => {
             newPost.postLikes = [];
             newPost.comments = [{ count: 0 }];
             newPost.user = res.success ? res.data : {};
-            setPosts(prevPosts => [newPost, ...prevPosts]);
+            setPosts(prevPosts => {
+                        // --- ĐOẠN FIX QUAN TRỌNG ---
+                        // Kiểm tra xem bài viết này đã có trong danh sách chưa
+                        const exists = prevPosts.find(post => post.id == newPost.id);
+
+                        // Nếu đã tồn tại (do code đăng bài đã thêm vào trước đó), thì không thêm nữa
+                        if (exists) return prevPosts;
+
+                        // Nếu chưa có thì mới thêm vào đầu danh sách
+                        return [newPost, ...prevPosts];
+                        // ---------------------------
+                    });
         }
         if (payload.eventType == 'DELETE' && payload.old.id) {
             setPosts(prevPosts => {

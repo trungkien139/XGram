@@ -15,7 +15,8 @@ const ChatLayout = () => {
       {/* Màn hình Chat Room */}
       <Stack.Screen
         name="chatRoom"
-        options={{
+        options={
+            {
 
           headerTitle: 'Chat',
           headerStyle: {
@@ -24,9 +25,10 @@ const ChatLayout = () => {
           headerTintColor: theme.colors.text,
           headerBackTitleVisible: false,
           presentation: 'modal'
-        }}
+        }
+    }
       />
-
+    </Stack>
 
   );
 };

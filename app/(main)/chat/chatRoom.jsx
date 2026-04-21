@@ -52,7 +52,7 @@ const ChatRoom = () => {
                     .select('conversation_id')
                     .eq('user_id', otherUserId)
                     .in('conversation_id', myConversationIds)
-                    .single(); /
+                    .single(); 
 
                 if (common) {
                     setConversationId(common.conversation_id);
@@ -78,11 +78,14 @@ const ChatRoom = () => {
     const handleSendMessage = async () => {
         const messageContent = newMessage.trim();
         if (messageContent === '') return;
+
         setNewMessage('');
 
         let currentConversationId = conversationId;
         if (!currentConversationId) {
+
             const res = await createConversation([user.id, otherUserId]); // Giả sử hàm này trả về { success, data: conversationId }
+
             if (res.success) {
                 currentConversationId = res.data;
                 setConversationId(currentConversationId);
@@ -100,13 +103,16 @@ const ChatRoom = () => {
         };
 
         const tempMessage = {
+            // tạo ra 1 id tạm thời
             id: Date.now(),
             ...messageData,
             senderid: user.id,
             created_at: new Date().toISOString(),
             isSending: true,
         };
+        // render tin nhắn giả
         setMessages(prev => [...prev, tempMessage]);
+        // cuộn màn hình xuống dưới cùng
         setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
 
         // Gửi tin nhắn thật
@@ -114,6 +120,7 @@ const ChatRoom = () => {
 
         if (res.success) {
             setMessages(prev => prev.map(msg =>
+                // tìm trong ds, xem tin nhắn nào trùng id với tin nhắn , thay id giả bằng id thật
                 msg.id === tempMessage.id ? { ...msg, isSending: false, id: res.data?.id || tempMessage.id } : msg
             ));
         } else {
